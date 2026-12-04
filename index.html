@@ -284,7 +284,7 @@ function spin(){if(wrem()||sp)return;sp=1;wr0=false;const i=Math.floor(Math.rand
 for(let j=0;j<26;j++)setTimeout(()=>tone(600+j*8,.04,'square',.04),4400*(1-Math.pow(1-j/26,1.8)));
 setTimeout(()=>{sp=0;sfx.ok();const w=$('#wp');if(w)w.innerHTML=`<div class='pop'><div><div style='font-size:4rem'>${WI[k]}</div><h2>${x('wwon')}</h2><p><b>+1 ${WN(k)} ${x('wrt')}</b></p><button class='btn' onclick='cp()'>${x('wok')}</button></div></div>`;wtick()},4700)}
 setInterval(wtick,1000);
-function menu(){lob(true);scr=menu;clearInterval(iv);app.innerHTML=`<div class="lb"><div class="side"><button class="rb" id="mb" onclick="openMenu()" aria-label="Menu">☰</button><button class="rb" id="ms" onclick="$('#mu').click();this.textContent=sound?'🔊':'🔇'" aria-label="${x('mu')}">${sound?'🔊':'🔇'}</button></div><h1 class="lt">${x('title')}</h1><div class="ball"><span class="sh">🛡️</span>⚽</div><div class="lc"><div class="lr">⭐ Level ${lvl()}: ${lname()}</div><div class="pb"><u style="width:${Math.min(lastRun,30)/30*100}%"></u><span>${x('lastg')}: ${Math.min(lastRun,30)}/30 ${x('sq')}</span><i>✔</i></div><div class="pl">${x('pool')}: <b>${TOTAL}</b></div></div><button class="gold" onclick="start()">${x('kick')}</button><button class="wbtn" onclick="wheel()"><span>🎡 ${x('wh')}</span><b id="wt">${wrem()?fmt(wrem()):x('wready')}</b>${wrem()?'':'<em class="bdg">!</em>'}</button><div class="st"><div><i>🏆</i><span>${x('bs')}: <b>${best}</b></span></div><div><i>🥇</i><span>${x('tc')}: <b>${totc}</b></span></div></div></div>`}
+function menu(){lob(true);scr=menu;clearInterval(iv);app.innerHTML=`<div class="lb"><div class="side"><button class="rb" id="mb" onclick="openMenu()" aria-label="Menu">☰</button><button class="rb" id="ms" onclick="$('#mu').click();this.textContent=sound?'🔊':'🔇'" aria-label="${x('mu')}">${sound?'🔊':'🔇'}</button></div><h1 class="lt">${x('title')}</h1><div class="ball"><span class="sh">🛡️</span>⚽</div><div class="lc"><div class="lr">⭐ Level ${lvl()}: ${lname()}</div><div class="pb"><u style="width:${Math.min(lastRun,30)/30*100}%"></u><span>${x('lastg')}: ${Math.min(lastRun,30)}/30 ${x('sq')}</span><i>✔</i></div><div class="pl">${x('pool')}: <b>${TOTAL}</b></div></div><button class="gold" onclick="start()">${x('kick')}</button><button class="wbtn" onclick="duel()"><span>⚔️ ${dx('t')}</span></button><button class="wbtn" onclick="wheel()"><span>🎡 ${x('wh')}</span><b id="wt">${wrem()?fmt(wrem()):x('wready')}</b>${wrem()?'':'<em class="bdg">!</em>'}</button><div class="st"><div><i>🏆</i><span>${x('bs')}: <b>${best}</b></span></div><div><i>🥇</i><span>${x('tc')}: <b>${totc}</b></span></div></div></div>`}
 function howto(){lob(false);scr=howto;clearInterval(iv);app.innerHTML=`<div class="big"><div style="font-size:3.5rem">❓</div><h1>${x('how')}</h1><p>${x('intro')}</p><p><b>${x('lvn')}</b></p><button class="btn" onclick="menu()">${x('back')}</button><ol class="rules">${x("rules").map(r=>`<li>${r}</li>`).join("")}</ol></div>`}
 function start(){L=0;pts=0;rs.clear();jk={r:1+inv.r,f:1+inv.f,s:1+inv.s,h:1+inv.h,k:1+inv.k};shield=false;second=1+inv.c;music();next()}
 // ===== Soru bankası: el yazımı sorular + veri tablolarından üretilen sorular =====
@@ -458,6 +458,113 @@ const done=()=>{clearInterval(w);o.remove()};
 const w=setInterval(()=>{if(nick)done()},500);
 async function go(){if(busy)return;const v=(i.value||'').trim().slice(0,16);if(nk(v).length<3){m.textContent=B.bad;return}busy=true;g.disabled=true;m.textContent='';try{for(let k=0;k<20&&!bdb&&window.firebase;k++)await new Promise(r=>setTimeout(r,250));if(bdb){const r=await claim(v);if(r!='ok'){m.textContent=B[r]||B.bad;busy=false;g.disabled=false;return}claimed=true}nick=v;try{localStorage.setItem('iqnick',v)}catch(e){}done();saveScore()}catch(e){m.textContent=B.bad;busy=false;g.disabled=false}}
 g.onclick=go;document.getElementById('nmgl').onclick=async()=>{for(let k=0;k<20&&!(fbu&&bdb)&&window.firebase;k++)await new Promise(r=>setTimeout(r,250));gLink()};i.onkeydown=e=>{if(e.key=='Enter')go()};setTimeout(()=>i.focus(),50)}
-setL();decay();menu();showDn();askName();
+// ===== Arkadaşla Düello (online, oda kodlu) =====
+const DL={
+tr:{t:'Arkadaşınla Düello',info:'10 soru · her soruya 20 sn · hızlı doğru cevap daha çok puan verir.',create:'Oda oluştur',join:'Odaya katıl',code:'Oda kodu',joinbtn:'Katıl',wait:'Arkadaşın bekleniyor…',share:'Kodu paylaş',sharetxt:'IQ Futbol’da seninle düello yapmak istiyorum! Oda kodu: {c}',cancel:'İptal',q:'Soru',oppdone:'⏳ Rakip cevapladı',waitopp:'⌛ Rakip bekleniyor…',ok:'✅ Doğru! +{p}',no:'❌ Yanlış',late:'⏰ Süre doldu',win:'Kazandın!',lose:'Kaybettin',draw:'Berabere',left:'Rakip oyundan ayrıldı.',rew:'+{n} kupa kazandın!',rematch:'🔁 Rövanş',joinrm:'🔁 Rövanşa katıl',you:'Sen',nf:'Böyle bir oda bulunamadı.',full:'Bu oda dolu veya başlamış.',own:'Kendi odana katılamazsın.',exp:'Bu odanın süresi dolmuş.',net:'Bağlantı kurulamadı. İnternetini kontrol et.',perm:'Düello için veritabanı izni gerekiyor (oyunun sahibi Firestore kurallarına “duels” iznini eklemeli).',nm:'Önce bir takma ad belirlemelisin.',gone:'Oda kapatıldı.',bad:'Oyun sürümleri uyuşmuyor. İkiniz de sayfayı yenileyin.'},
+az:{t:'Dostunla Duel',info:'10 sual · hər suala 20 san · sürətli düzgün cavab daha çox xal verir.',create:'Otaq yarat',join:'Otağa qoşul',code:'Otaq kodu',joinbtn:'Qoşul',wait:'Dostun gözlənilir…',share:'Kodu paylaş',sharetxt:'IQ Futbol-da səninlə duel etmək istəyirəm! Otaq kodu: {c}',cancel:'Ləğv et',q:'Sual',oppdone:'⏳ Rəqib cavab verdi',waitopp:'⌛ Rəqib gözlənilir…',ok:'✅ Düzgün! +{p}',no:'❌ Səhv',late:'⏰ Vaxt bitdi',win:'Qazandın!',lose:'Uduzdun',draw:'Bərabərlik',left:'Rəqib oyundan ayrıldı.',rew:'+{n} kubok qazandın!',rematch:'🔁 Revanş',joinrm:'🔁 Revanşa qoşul',you:'Sən',nf:'Belə otaq tapılmadı.',full:'Bu otaq doludur və ya başlayıb.',own:'Öz otağına qoşula bilməzsən.',exp:'Bu otağın vaxtı bitib.',net:'Bağlantı qurulmadı. İnterneti yoxla.',perm:'Duel üçün verilənlər bazası icazəsi lazımdır (oyunun sahibi Firestore qaydalarına “duels” icazəsini əlavə etməlidir).',nm:'Əvvəlcə bir ad seçməlisən.',gone:'Otaq bağlandı.',bad:'Oyun versiyaları uyğun gəlmir. İkiniz də səhifəni yeniləyin.'},
+en:{t:'Duel with a Friend',info:'10 questions · 20 s each · faster correct answers score more.',create:'Create room',join:'Join a room',code:'Room code',joinbtn:'Join',wait:'Waiting for your friend…',share:'Share code',sharetxt:'I want to duel you in IQ Football! Room code: {c}',cancel:'Cancel',q:'Question',oppdone:'⏳ Opponent answered',waitopp:'⌛ Waiting for opponent…',ok:'✅ Correct! +{p}',no:'❌ Wrong',late:'⏰ Time’s up',win:'You won!',lose:'You lost',draw:'Draw',left:'Your opponent left.',rew:'You earned +{n} cups!',rematch:'🔁 Rematch',joinrm:'🔁 Join rematch',you:'You',nf:'Room not found.',full:'This room is full or already started.',own:'You can’t join your own room.',exp:'This room has expired.',net:'Could not connect. Check your internet.',perm:'Duels need database permission (the game owner must add “duels” to the Firestore rules).',nm:'Please set a nickname first.',gone:'The room was closed.',bad:'Game versions don’t match. Both of you should refresh the page.'}};
+const dx=(k,o)=>{let s=(DL[lang]||DL.tr)[k]||'';if(o)for(const q in o)s=s.replace('{'+q+'}',o[q]);return s};
+const DQ=10,DT=20,DR=20,DEXP=20*60*1000;
+let DU=null,duTm=null,duAdv=null,duLf=null;
+const duWait=ms=>new Promise(r=>setTimeout(r,ms));
+const duBon=ms=>Math.max(0,Math.min(100,Math.round((1-ms/(DT*1000))*100)));
+function duClean(del){clearInterval(duTm);clearTimeout(duAdv);clearTimeout(duLf);if(DU){if(DU.unsub){try{DU.unsub()}catch(e){}}if(del&&DU.ref){try{DU.ref.delete().catch(()=>{})}catch(e){}}}DU=null}
+const duErr=e=>e&&e.code=='permission-denied'?'perm':'net';
+function duel(msg){duClean();lob(false);scr=duel;app.innerHTML=`<div class='big'><div style='font-size:3.5rem'>⚔️</div><h1>${dx('t')}</h1><p>${dx('info')}</p><button class='btn' onclick='duCreate()'>${dx('create')}</button><div class='acc'><p><b>${dx('join')}</b></p><div class='row'><input id='dc' class='in' inputmode='numeric' maxlength='4' placeholder='${dx('code')}' style='text-align:center'><button class='btn' style='width:auto;margin:6px 0;padding:14px 20px' onclick='duJoinIn()'>${dx('joinbtn')}</button></div></div><p id='dmsg' style='min-height:1.4em'>${msg?escH(dx(msg)):''}</p><button class='btn alt' onclick='menu()'>${x('back')}</button></div>`}
+async function duReady(){for(let k=0;k<20&&!(bdb&&bid);k++)await duWait(250);return !!(bdb&&bid)}
+function duPick(){const lv=[1,2,2,3,4,4,5,6,7,8],ids=new Set(),qs=[],os=[];for(const d0 of lv){let q=null;for(let g=0;g<12&&!q;g++){const a=BANK[(d0+g)%12].filter(z=>!ids.has(z.id));if(a.length)q=a[Math.floor(Math.random()*a.length)]}if(!q)continue;ids.add(q.id);qs.push(q.id);os.push(sh([...q.p[0].keys()]).join(''))}return{qs,os}}
+async function duCreate(rmRef){
+ if(!nick)return duel('nm');
+ if(!await duReady())return duel('net');
+ duClean();
+ try{
+  const p=duPick();let code,ref,ok=false;
+  for(let k=0;k<6&&!ok;k++){code=String(1000+Math.floor(Math.random()*9000));ref=bdb.collection('duels').doc(code);const s=await ref.get();if(!s.exists||((s.data()||{}).t||0)<Date.now()-DEXP)ok=true}
+  if(!ok)return duel('net');
+  const d={h:bid,hn:nick.slice(0,16),g:'',gn:'',st:'wait',t:Date.now(),exp:firebase.firestore.Timestamp.fromMillis(Date.now()+36e5),qs:p.qs,os:p.os,a:{}};
+  await ref.set(d);
+  if(rmRef&&rmRef.update){try{await rmRef.update({rm:code})}catch(e){}}
+  DU={code,ref,role:'h',qi:0,rew:0,view:'wait',d};lob(false);duSub();duScr()
+ }catch(e){duel(duErr(e))}}
+function duJoinIn(){const v=(($('#dc')||{}).value||'').trim();if(!/^\d{4}$/.test(v))return duel('nf');duJoin(v)}
+async function duJoin(code){
+ if(!nick)return duel('nm');
+ if(!await duReady())return duel('net');
+ const od=DU&&DU.view=='end'?DU.ref:null;
+ duClean();
+ try{
+  const ref=bdb.collection('duels').doc(code);
+  const r=await bdb.runTransaction(async tx=>{const s=await tx.get(ref);if(!s.exists)return'nf';const d=s.data()||{};if(d.h===bid)return'own';if(d.st!=='wait'||d.g)return'full';if((d.t||0)<Date.now()-DEXP)return'exp';tx.update(ref,{g:bid,gn:nick.slice(0,16),st:'play',t:Date.now()});return'ok'});
+  if(r!='ok')return duel(r);
+  if(od){try{od.delete().catch(()=>{})}catch(e){}}
+  DU={code,ref,role:'g',qi:0,rew:0,view:'wait',d:{}};lob(false);duSub();duScr()
+ }catch(e){duel(duErr(e))}}
+function duSub(){const me=DU;me.unsub=me.ref.onSnapshot(s=>{if(DU!==me)return;duSnap(s)},e=>{if(DU!==me)return;const k=duErr(e);duClean();duel(k)})}
+function duSnap(s){
+ if(scr!==duScr){duClean();return}
+ if(!s.exists){if(DU.view=='end')return;duClean();return duel('gone')}
+ DU.d=s.data()||{};
+ if(DU.view=='wait'){if(DU.d.st=='play'){DU.qi=0;duShowQ()}}
+ else if(DU.view=='q')duCheck();
+ else if(DU.view=='end'&&DU.d.rm)duScr()}
+function duQ(i){const id=(DU.d.qs||[])[i];if(id==null)return null;const z=String(id).split('.');return BANK[z[0]]&&BANK[z[0]][z[1]]}
+const duOpp=()=>DU.role=='h'?DU.d.g:DU.d.h,duMe=()=>DU.role=='h'?DU.d.h:DU.d.g,duOn=()=>(DU.role=='h'?DU.d.gn:DU.d.hn)||'?',duMn=()=>(DU.role=='h'?DU.d.hn:DU.d.gn)||nick||'?';
+function duSc(uid,n){const a=(DU.d.a||{})[uid]||{};let s=0;for(let i=0;i<n;i++){const r=a[i];if(r&&r.c)s+=100+duBon(+r.ms||0)}return s}
+function duCnt(uid,n){const a=(DU.d.a||{})[uid]||{};let s=0;for(let i=0;i<n;i++){if(a[i]&&a[i].c)s++}return s}
+function duBoth(i){const a=DU.d.a||{},o=a[duOpp()];return !!(DU.my&&DU.qi==i&&o&&o[i])}
+function duShowQ(){
+ clearInterval(duTm);clearTimeout(duAdv);clearTimeout(duLf);
+ if(DU.qi>=(DU.d.qs||[]).length)return duEnd();
+ if(!duQ(DU.qi))return duEnd('bad');
+ DU.my=null;DU.t0=performance.now();DU.d0=Date.now();DU.view='q';DU.left=DT;
+ lob(false,1);scr=duScr;duScr();duTm=setInterval(duTick,250)}
+function duTick(){
+ if(scr!==duScr||!DU||DU.view!='q'){duClean();return}
+ if(DU.my)return;
+ const e=Math.max(performance.now()-DU.t0,Date.now()-DU.d0),r=Math.max(0,DT-Math.floor(e/1000));
+ if(r!==DU.left){DU.left=r;const m=$('#dtm'),b=$('#dbf');if(m){m.textContent=r;m.classList.toggle('low',r<=5)}if(b)b.style.width=r*100/DT+'%';if(r<=5&&r>0)sfx.tick()}
+ if(e>=DT*1000)duAns(-1)}
+function duAns(pos){
+ if(!DU||DU.my||DU.view!='q')return;
+ const q=duQ(DU.qi),perm=DU.d.os[DU.qi],cp=perm.indexOf(''+q.c),
+  ms=Math.min(DT*1000,Math.round(Math.max(performance.now()-DU.t0,Date.now()-DU.d0))),ok=pos>=0&&pos==cp;
+ DU.my={pos,ok,ms,cp};clearInterval(duTm);ok?sfx.ok():sfx.bad();
+ const me=DU;
+ me.ref.update({['a.'+bid+'.'+me.qi]:{c:ok?1:0,ms}}).catch(e=>{if(DU!==me)return;const k=duErr(e);duClean();duel(k)});
+ duScr();duCheck();
+ clearTimeout(duLf);duLf=setTimeout(()=>{if(DU===me&&me.view=='q'&&!duBoth(me.qi))duEnd('left')},35000)}
+function duCheck(){
+ if(!DU||DU.view!='q')return;
+ if(duBoth(DU.qi)){
+  if(DU.advQ!==DU.qi){DU.advQ=DU.qi;clearTimeout(duLf);duScr();const me=DU;duAdv=setTimeout(()=>{if(DU!==me||me.view!='q')return;me.qi++;duShowQ()},1600)}
+ }else duScr()}
+function duScr(){
+ scr=duScr;if(!DU)return;
+ const d=DU.d||{},v=DU.view;
+ if(v=='wait'){app.innerHTML=`<div class='big'><div style='font-size:3.5rem'>⚔️</div><h1>${dx('wait')}</h1><div class='acc'><p>${dx('code')}</p><h1 style='margin:4px 0;letter-spacing:.3em'>${DU.code}</h1></div>${DU.role=='h'?`<button class='btn' onclick='duShare()'>${dx('share')}</button>`:''}<button class='btn alt' onclick='duLeave()'>${dx('cancel')}</button></div>`;return}
+ if(v=='q'){
+  const q=duQ(DU.qi),l={tr:0,az:1,en:2}[lang],perm=d.os[DU.qi],my=DU.my,op=duOpp(),oa=((d.a||{})[op]||{})[DU.qi],n=my?DU.qi+1:DU.qi;
+  let m='';
+  if(my){m=my.pos<0?dx('late'):my.ok?dx('ok',{p:100+duBon(my.ms)}):dx('no');m+=oa?'  ·  '+escH(duOn())+' '+(oa.c?'✅':'❌'):'  ·  '+dx('waitopp')}
+  else if(oa)m=dx('oppdone');
+  app.innerHTML=`<div class="top"><span>${escH(duMn())} · ${duSc(duMe(),n)}</span><span id="dtm" class="tm${DU.left<=5&&!my?' low':''}">${my?'✓':DU.left}</span><span>${escH(duOn())} · ${duSc(op,n)}</span></div><div class="bar"><i id="dbf" style="width:${my?0:DU.left*100/DT}%"></i></div><div class="msg">${dx('q')} ${DU.qi+1}/${d.qs.length}</div><div class="card"><p class="q">${escH(q.q[l])}</p></div><div class="msg" id="dm">${m}</div><div class="opts">${[...perm].map((c,k)=>{let cls='opt';if(my){if(k==my.cp)cls+=' ok';else if(k==my.pos)cls+=' no'}return`<button class="${cls}" ${my?'disabled':''} onclick="duAns(${k})"><b>${'ABCD'[k]}</b>${escH(q.p[l][+c])}</button>`}).join('')}</div>`;return}
+ if(v=='end'){
+  const n=(d.qs||[]).length,ms=DU.ms,os=DU.osc,r=ms>os?'w':ms<os?'l':'d',left=DU.why=='left',bad=DU.why=='bad',rr=left?'w':bad?'d':r;
+  app.innerHTML=`<div class='big'><div style='font-size:4rem'>${bad?'⚠️':rr=='w'?'🏆':rr=='l'?'😔':'🤝'}</div><h1>${bad?'':dx(rr=='w'?'win':rr=='l'?'lose':'draw')}</h1>${DU.why?`<p>${dx(DU.why)}</p>`:''}${bad?'':`<div class='brow me'><span>${escH(duMn())} (${dx('you')}) · ✅ ${DU.mc}/${n}</span><b>${ms}</b></div><div class='brow'><span>${escH(duOn())} · ✅ ${DU.oc}/${n}</span><b>${os}</b></div>`}${DU.rew?`<p><b>${dx('rew',{n:DR})}</b></p>`:''}${DU.why?'':d.rm?`<button class='btn' onclick="duJoin('${String(d.rm).replace(/\D/g,'')}')">${dx('joinrm')}</button>`:`<button class='btn' onclick='duRematch()'>${dx('rematch')}</button>`}<button class='btn alt' onclick='duLeave()'>${x('menu')}</button></div>`}}
+function duEnd(why){
+ clearInterval(duTm);clearTimeout(duAdv);clearTimeout(duLf);
+ if(!DU)return;
+ const n=(DU.d.qs||[]).length;
+ DU.view='end';DU.why=why||'';
+ DU.ms=duSc(duMe(),n);DU.osc=duSc(duOpp(),n);DU.mc=duCnt(duMe(),n);DU.oc=duCnt(duOpp(),n);
+ if(!why&&DU.ms>DU.osc&&!DU.rew){DU.rew=1;cups+=DR;aall+=DR;stC();saveScore()}
+ if(DU.ms>DU.osc||why=='left')sfx.ok();else if(DU.ms<DU.osc)sfx.bad();
+ lob(false);scr=duScr;duScr()}
+function duShare(){if(!DU)return;const u=location.origin+location.pathname+'#d='+DU.code,tx=dx('sharetxt',{c:DU.code});if(navigator.share)navigator.share({text:tx+'\n'+u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(tx+' '+u).catch(()=>{})}
+function duRematch(){const old=DU&&DU.ref;duCreate(old)}
+function duLeave(){duClean(true);menu()}
+function duHash(){const m=(location.hash||'').match(/^#d=(\d{4})$/);if(!m)return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}let k=0;const go=()=>{if(nick)duJoin(m[1]);else if(k++<240)setTimeout(go,500)};setTimeout(go,800)}
+
+setL();decay();menu();showDn();askName();duHash();
 </script>
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
