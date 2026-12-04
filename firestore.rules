@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function nowMs() { return request.time.toMillis(); }
+
+    // Bir skor belgesinin son yazılma zamanı (ms). Eski belgelerde ts yok, t var.
+    function lastMs(d) {
+      return d.get('ts', null) != null ? d.ts.toMillis() : d.t;
+    }
+    // 90 gündür güncellenmemiş mi?
+    function inactive(d) { return nowMs() - lastMs(d) > 7776000000; }
+
+    // Bir adın sahibi artık yok / 90 gündür oynamıyor mu?
+    function ownerGone(owner) {
+      let p = /databases/$(database)/documents/scores/$(owner);
+      return !exists(p) || inactive(get(p).data);
+    }
+
+    function validScore(d) {
+      return d.keys().hasOnly(['nick','best','lv','tc','cups','ac','co','cy','nc','inv','wl','t','ts','rv'])
+        && d.nick is string && d.nick.size() >= 1 && d.nick.size() <= 16
+        && d.ts == request.time
+        && d.cups is number && d.cups >= 0
+        && d.ac is number && d.ac >= d.cups
+        && d.co is number && d.co >= 0 && d.co <= d.ac
+        && d.best is number && d.best >= 0 && d.best <= 100000
+        && d.tc is number && d.tc >= 0
+        && d.lv is number && d.lv >= 0 && d.lv <= 100000
+        && d.nc is number && d.nc >= 0 && d.nc <= 100000
+        && d.cy is number && d.wl is number && d.rv is number
+        && d.inv is map
+        && d.inv.keys().hasOnly(['r','f','s','h','k','c'])
+        && d.inv.get('r', 0) <= 500 && d.inv.get('f', 0) <= 500
+        && d.inv.get('s', 0) <= 500 && d.inv.get('h', 0) <= 500
+        && d.inv.get('k', 0) <= 500 && d.inv.get('c', 0) <= 500;
+    }
+
+    match /scores/{uid} {
+      allow read: if signedIn();
+
+      // Yeni hesap en fazla 300 doğru cevaplık (30.000) skorla başlayabilir.
+      allow create: if isMe(uid)
+                    && validScore(request.resource.data)
+                    && request.resource.data.ac <= 30000;
+
+      // Hız sınırı: saniyede en fazla 100 kupa ve 1 doğru cevap (+ küçük pay).
+      allow update: if isMe(uid)
+                    && validScore(request.resource.data)
+                    && request.resource.data.ac <=
+                         resource.data.get('ac', 0) + (nowMs() - lastMs(resource.data)) * 0.1 + 2000
+                    && request.resource.data.tc <=
+                         resource.data.get('tc', 0) + (nowMs() - lastMs(resource.data)) * 0.001 + 20;
+
+      allow delete: if isMe(uid);
+    }
+
+    match /names/{key} {
+      allow read: if signedIn();
+
+      // Belge zaten varsa create reddedilir: iki kişi aynı adı aynı anda alamaz.
+      allow create: if signedIn()
+                    && key.matches('^[a-z0-9_]{3,16}$')
+                    && request.resource.data.keys().hasOnly(['uid','t'])
+                    && request.resource.data.uid == request.auth.uid;
+
+      // Sahibi 90 gündür oynamıyorsa ad devralınabilir.
+      allow update: if signedIn()
+                    && request.resource.data.keys().hasOnly(['uid','t'])
+                    && request.resource.data.uid == request.auth.uid
+                    && (resource.data.uid == request.auth.uid || ownerGone(resource.data.uid));
+
+      allow delete: if isMe(resource.data.uid);
+    }
+  }
+}
